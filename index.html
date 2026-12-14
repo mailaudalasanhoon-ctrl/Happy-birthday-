@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MISSION: SOHAM // YELLOW PROTOCOL</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0c0a04;
+    --panel: rgba(24, 19, 6, 0.9);
+    --border: rgba(250, 204, 21, 0.3);
+    --yellow: #facc15;
+    --amber: #f59e0b;
+    --gold: #fde047;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --text: #fefce8;
+    --muted: #d6c88a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(250, 204, 21, 0.16), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.14), transparent 40%),
+      linear-gradient(rgba(250, 204, 21, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(250, 204, 21, 0.04) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 20px 14px 80px;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Top Status Bar */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 10px;
+    z-index: 50;
+  }
+
+  .hud-badge {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    color: var(--yellow);
+  }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 160px;
+    height: 8px;
+    background: #29220a;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 17%;
+    background: linear-gradient(90deg, var(--amber), var(--yellow), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  /* Cards & Stages */
+  .stage {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+    animation: fadeUp 0.45s ease;
+  }
+
+  .stage.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    background: rgba(250, 204, 21, 0.15);
+    color: var(--gold);
+    border: 1px solid rgba(250, 204, 21, 0.38);
+  }
+
+  h1 { font-size: 1.95rem; line-height: 1.2; margin-bottom: 12px; }
+  h2 { font-size: 1.45rem; line-height: 1.3; margin-bottom: 10px; }
+  p { color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
+
+  .highlight { color: var(--yellow); font-weight: 700; }
+  .roast { color: var(--amber); font-weight: 700; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #eab308, #f59e0b);
+    color: #141003;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(250, 204, 21, 0.3);
+  }
+
+  .btn-outline {
+    background: rgba(41, 33, 10, 0.85);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+  }
+
+  /* Vibe Grid */
+  .vibe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .vibe-card {
+    background: rgba(18, 14, 4, 0.92);
+    border: 1px solid rgba(250, 204, 21, 0.22);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .vibe-card:hover, .vibe-card.selected {
+    border-color: var(--yellow);
+    background: rgba(250, 204, 21, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .vibe-card h3 { font-size: 1rem; margin-bottom: 6px; color: var(--gold); }
+  .vibe-card span { font-size: 0.84rem; color: var(--muted); }
+
+  /* Code & Circuit Boxes */
+  pre.code-box {
+    background: #070602;
+    border: 1px solid rgba(250, 204, 21, 0.28);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--gold);
+    margin: 14px 0;
+  }
+
+  .options {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(33, 26, 8, 0.78);
+    border: 1px solid rgba(250, 204, 21, 0.25);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 0.93rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--yellow);
+    background: rgba(250, 204, 21, 0.13);
+  }
+
+  .opt-btn.correct {
+    border-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.2);
+    color: #a7f3d0;
+  }
+
+  .opt-btn.wrong {
+    border-color: var(--rose);
+    background: rgba(244, 63, 94, 0.2);
+    color: #fecdd3;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--emerald); color: #6ee7b7; }
+  .feedback.err { background: rgba(244, 63, 94, 0.16); border: 1px solid var(--rose); color: #fda4af; }
+
+  /* Logic Puzzle */
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .switch-box {
+    flex: 1;
+    min-width: 120px;
+    background: #141004;
+    border: 1px solid rgba(250, 204, 21, 0.3);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: 0.2s;
+  }
+
+  .switch-box.on {
+    border-color: var(--yellow);
+    background: rgba(250, 204, 21, 0.2);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.22);
+  }
+
+  .switch-val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-top: 6px;
+    color: var(--gold);
+  }
+
+  /* Hard Puzzle Game (Stage 4: 3x3 Lights Out / Yellow Matrix) */
+  .game-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 280px;
+    margin: 18px auto;
+  }
+
+  .cell-btn {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 2px solid rgba(250, 204, 21, 0.35);
+    background: #171306;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .cell-btn.lit {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #141003;
+    border-color: #fef08a;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+  }
+
+  /* Interactive Cake */
+  .cake-stage {
+    text-align: center;
+    padding: 20px 10px;
+  }
+
+  .cake-visual {
+    position: relative;
+    width: 240px;
+    height: 180px;
+    margin: 30px auto 20px;
+  }
+
+  .candles {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .candle {
+    width: 12px;
+    height: 42px;
+    background: repeating-linear-gradient(45deg, #facc15, #facc15 5px, #fff 5px, #fff 10px);
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .flame {
+    width: 14px;
+    height: 22px;
+    background: radial-gradient(circle at 50% 70%, #fff, #f59e0b 60%, #ef4444);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    position: absolute;
+    top: -24px;
+    left: -1px;
+    animation: flicker 0.25s infinite alternate;
+    box-shadow: 0 0 18px #f59e0b;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .flame.out {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  @keyframes flicker {
+    from { transform: scale(1) rotate(-3deg); }
+    to { transform: scale(1.08) rotate(3deg); }
+  }
+
+  .cake-top {
+    width: 190px;
+    height: 48px;
+    background: linear-gradient(180deg, #facc15, #ca8a04);
+    margin: -4px auto 0;
+    border-radius: 14px 14px 6px 6px;
+    position: relative;
+    transition: transform 0.6s ease;
+  }
+
+  .cake-bottom {
+    width: 230px;
+    height: 62px;
+    background: linear-gradient(180deg, #a16207, #713f12);
+    margin: 0 auto;
+    border-radius: 10px 10px 18px 18px;
+    border-top: 6px solid #fef08a;
+    transition: transform 0.6s ease;
+  }
+
+  .cake-cut .cake-top { transform: translateX(-12px) rotate(-2deg); }
+  .cake-cut .cake-bottom { transform: translateX(12px) rotate(1deg); }
+
+  /* Final Letter */
+  .letter-box {
+    background: linear-gradient(145deg, rgba(24, 19, 5, 0.96), rgba(48, 36, 7, 0.92));
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    border-radius: 18px;
+    padding: 26px 22px;
+    margin-top: 16px;
+    box-shadow: 0 0 40px rgba(250, 204, 21, 0.14);
+  }
+
+  .letter-text {
+    color: #fefce8;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    white-space: pre-line;
+  }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+  <!-- TOP HUD -->
+  <div class="hud">
+    <span class="hud-badge mono">TARGET: SOHAM // GENDU</span>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+    <span class="hud-badge mono" id="hud-stage">STAGE 1 / 6</span>
+  </div>
+
+  <!-- STAGE 1: INTRO & VIBE CHECK -->
+  <section class="stage active" id="stage-1">
+    <span class="tag mono">BOOT SEQUENCE // YELLOW_ECE.EXE</span>
+    <h1>Happy Birthday, <span class="highlight">Soham</span> aka <span class="roast">Gendu / Dengu Masa</span> 🦟⚡</h1>
+    <p>
+      Welcome to the <strong>Yellow Protocol</strong>. Clear the brutal ECE + C questions, crack the logic gate lock, beat the 3x3 Yellow Matrix puzzle, cut the cake, and read your final message.
+    </p>
+    <p>Pick your current engineering mode:</p>
+
+    <div class="vibe-grid">
+      <div class="vibe-card" onclick="selectVibe(this, 'Dengu Masa Mode: 100% Mosquito Bite, 0% Sleep')">
+        <h3>🦟 Dengu Masa Mode</h3>
+        <span>100% menace energy, 0% attendance, surviving on chai & chaos.</span>
+      </div>
+      <div class="vibe-card" onclick="selectVibe(this, 'Gendu Lab Survivor: Smoked 3 Resistors Today')">
+        <h3>🔌 Gendu Lab Survivor</h3>
+        <span>Connected Vcc to GND and blamed the multimeter.</span>
+      </div>
+      <div class="vibe-card" onclick="selectVibe(this, 'Future Core Engineer: Acting Smart in Viva')">
+        <h3>🧠 Future Core Engineer</h3>
+        <span>Knows KVL, C pointers, and how to bluff external examiners.</span>
+      </div>
+    </div>
+
+    <p id="vibe-response" class="mono" style="color: var(--yellow); min-height: 24px;"></p>
+
+    <button class="btn" onclick="goStage(2)">Start Hard Questions →</button>
+  </section>
+
+  <!-- STAGE 2: HARDCORE ECE + C PROGRAMMING GAUNTLET -->
+  <section class="stage" id="stage-2">
+    <span class="tag mono">STAGE 2 // BRUTAL ECE & C LAB</span>
+    <h2 id="q-title">Question 1 of 4</h2>
+    <p id="q-desc"></p>
+    <pre class="code-box" id="q-code" style="display:none;"></pre>
+    <div class="options" id="q-options"></div>
+    <div class="feedback" id="q-feedback"></div>
+    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn btn-outline" onclick="toggleHint()">Need a Hint, Gendu?</button>
+      <button class="btn" id="q-next-btn" style="display:none;" onclick="nextQuestion()">Next Question →</button>
+    </div>
+    <p id="q-hint" class="mono" style="color: var(--amber); font-size: 0.85rem; margin-top: 10px; display:none;"></p>
+  </section>
+
+  <!-- STAGE 3: DIGITAL LOGIC LOCK -->
+  <section class="stage" id="stage-3">
+    <span class="tag mono">STAGE 3 // DIGITAL LOGIC LOCK</span>
+    <h2>Unlock The Dengu Masa Vault 🔐</h2>
+    <p>
+      Set switches <strong>(A, B, C, D)</strong> to <strong>0</strong> or <strong>1</strong> so ALL THREE conditions are <strong>TRUE (1)</strong>:
+    </p>
+    <pre class="code-box">
+1. (A XOR B) AND (C OR D) == 1
+2. (B NAND C) == 0
+3. (A + B + C + D) == 3   // Exactly three switches ON
+    </pre>
+
+    <div class="switches">
+      <div class="switch-box" onclick="toggleSwitch(0)" id="sw-0">
+        <div class="mono">INPUT A</div>
+        <div class="switch-val mono">0</div>
+      </div>
+      <div class="switch-box" onclick="toggleSwitch(1)" id="sw-1">
+        <div class="mono">INPUT B</div>
+        <div class="switch-val mono">0</div>
+      </div>
+      <div class="switch-box" onclick="toggleSwitch(2)" id="sw-2">
+        <div class="mono">INPUT C</div>
+        <div class="switch-val mono">0</div>
+      </div>
+      <div class="switch-box" onclick="toggleSwitch(3)" id="sw-3">
+        <div class="mono">INPUT D</div>
+        <div class="switch-val mono">0</div>
+      </div>
+    </div>
+
+    <div class="feedback" id="puzzle-feedback"></div>
+    <button class="btn" onclick="checkLogicPuzzle()">Verify Gate Output ⚡</button>
+  </section>
+
+  <!-- STAGE 4: HARD PUZZLE GAME (YELLOW MATRIX / LIGHTS OUT) -->
+  <section class="stage" id="stage-4">
+    <span class="tag mono">STAGE 4 // HARD PUZZLE GAME</span>
+    <h2>Yellow Matrix Override 🧩</h2>
+    <p>
+      Clicking a cell flips that cell <strong>AND its orthogonal neighbors (Up, Down, Left, Right)</strong>. Light up <strong>ALL 9 CELLS</strong> in as few moves as possible!
+    </p>
+
+    <div class="game-meta mono">
+      <span style="color: var(--gold);">MOVES: <strong id="moves-count">0</strong></span>
+      <span style="color: var(--amber);">LIT: <strong id="lit-count">0</strong> / 9</span>
+    </div>
+
+    <div class="matrix-grid" id="matrix-grid"></div>
+
+    <div class="feedback" id="matrix-feedback"></div>
+
+    <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <button class="btn btn-outline" onclick="resetMatrixGame()">↺ Reset Matrix</button>
+      <button class="btn" id="to-cake-btn" style="display:none;" onclick="goStage(5)">Proceed to Cake 🎂 →</button>
+    </div>
+  </section>
+
+  <!-- STAGE 5: INTERACTIVE CAKE CUTTING -->
+  <section class="stage" id="stage-5">
+    <span class="tag mono">STAGE 5 // CELEBRATION PROTOCOL</span>
+    <h2>Make A Wish, Soham! 🎂</h2>
+    <p>Blow out the yellow candles first, then cut the cake to unlock your final message.</p>
+
+    <div class="cake-stage">
+      <div class="cake-visual" id="cake-box">
+        <div class="candles">
+          <div class="candle"><div class="flame" id="f1"></div></div>
+          <div class="candle"><div class="flame" id="f2"></div></div>
+          <div class="candle"><div class="flame" id="f3"></div></div>
+        </div>
+        <div class="cake-top"></div>
+        <div class="cake-bottom"></div>
+      </div>
+
+      <p id="cake-status" class="mono" style="color: var(--gold);">Candles are burning bright...</p>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn" id="blow-btn" onclick="blowCandles()">💨 Blow Out Candles</button>
+        <button class="btn btn-emerald" id="cut-btn" style="display:none;" onclick="cutCake()">🔪 Cut The Cake</button>
+        <button class="btn" id="letter-btn" style="display:none;" onclick="goStage(6)">Open Final Message 💌 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6: FINAL WISH -->
+  <section class="stage" id="stage-6">
+    <span class="tag mono">FINAL TRANSMISSION // FOR BROTHER SOHAM</span>
+    <h1>Happy Birthday, Brother! 🎉❤️</h1>
+
+    <div class="letter-box">
+      <div class="letter-text">Happiest Birthday, brother! ❤️🫂 I hope this year brings you endless happiness, success, peace and everything you’ve ever wished for. Thank you for being such an amazing person and for always being yourself. No matter where life takes us or how busy things get, I hope our bond always stays the same. Keep smiling, keep growing and never let the world change the good person you are. You deserve all the beautiful things life has to offer. Stay blessed, stay happy and keep winning in life. Once again, happiest birthday, brother! ❤️🫶🏻</div>
+    </div>
+
+    <div style="margin-top: 22px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn" onclick="launchConfetti()">🎊 Fire Confetti Again</button>
+      <button class="btn btn-outline" onclick="goStage(1)">↺ Replay Mission</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  function goStage(num) {
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage-' + num).classList.add('active');
+    document.getElementById('hud-stage').textContent = `STAGE ${num} / 6`;
+    document.getElementById('progress-bar').style.width = `${Math.round((num / 6) * 100)}%`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (num === 2) loadQuestion();
+    if (num === 4) initMatrixIfNeeded();
+    if (num === 6) launchConfetti();
+  }
+
+  function selectVibe(el, text) {
+    document.querySelectorAll('.vibe-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('vibe-response').textContent = `> STATUS LOCKED: ${text}`;
+  }
+
+  // Hard 1st Year ECE & C Questions
+  const questions = [
+    {
+      title: "Q1 // C Pointers & Undefined-ish Memory Trap (1st Yr CS/ECE)",
+      desc: "What will this C snippet print on a standard 32/64-bit little-endian system?",
+      code: `#include <stdio.h>\nint main() {\n    int arr[] = {10, 20, 30, 40};\n    int *p = (int *)(&arr + 1);\n    printf("%d", *(p - 2));\n    return 0;\n}`,
+      options: ["10", "20", "30", "Garbage / Segmentation Fault"],
+      ans: 2,
+      hint: "&arr has type int (*)[4], so &arr + 1 jumps past the ENTIRE array of 4 integers!",
+      explain: "Correct! (&arr + 1) points right after 40. Subtracting 2 lands directly on arr[2] = 30."
+    },
+    {
+      title: "Q2 // Thevenin & Maximum Power Transfer (Basic Electrical)",
+      desc: "A network has V_th = 24V and R_th = 6Ω. If a variable load R_L is connected across it, what is the MAXIMUM power delivered to R_L, and what is the efficiency at that exact point?",
+      code: null,
+      options: ["24 W at 50% efficiency", "48 W at 50% efficiency", "24 W at 100% efficiency", "96 W at 25% efficiency"],
+      ans: 0,
+      hint: "P_max = V_th² / (4 * R_th). Half the power burns inside R_th at maximum transfer.",
+      explain: "Spot on! P_max = 576 / (4 × 6) = 24 W, and efficiency at R_L = R_th is 50%."
+    },
+    {
+      title: "Q3 // RC Transient Calculus (1st Yr Circuit Theory)",
+      desc: "An uncharged capacitor C = 10µF is connected in series with R = 100kΩ to a 10V DC supply at t = 0. What is the instantaneous charging current at t = 1 second?",
+      code: null,
+      options: ["100 µA", "63.2 µA", "36.8 µA", "0 µA"],
+      ans: 2,
+      hint: "Time constant τ = R × C = 100kΩ × 10µF = 1s. Current decays as (V/R) * e^(-t/τ).",
+      explain: "Clean! Initial current I_0 = 100µA. At t = τ = 1s, i(1) = 100 × e⁻¹ ≈ 36.8 µA."
+    },
+    {
+      title: "Q4 // Silicon Diode & Clipper Trap (Basic Electronics)",
+      desc: "A 10V peak sinusoidal signal V_in = 10 sin(ωt) is fed into a series resistor (1kΩ) followed by a practical Silicon diode (V_γ = 0.7V) in series with a 3V DC battery (positive terminal toward diode cathode) to ground. What is the maximum positive output voltage V_out across the diode+battery branch?",
+      code: null,
+      options: ["3.0 V", "3.7 V", "2.3 V", "10.0 V"],
+      ans: 1,
+      hint: "The diode only conducts when V_in exceeds (V_battery + V_knee).",
+      explain: "Nice! Once V_in > 3.7V, the diode conducts and clamps the output at 3V + 0.7V = 3.7V."
+    }
+  ];
+
+  let qIndex = 0;
+  let qSolved = false;
+
+  function loadQuestion() {
+    qSolved = false;
+    const q = questions[qIndex];
+    document.getElementById('q-title').textContent = q.title;
+    document.getElementById('q-desc').textContent = q.desc;
+    const codeEl = document.getElementById('q-code');
+    if (q.code) {
+      codeEl.style.display = 'block';
+      codeEl.textContent = q.code;
+    } else {
+      codeEl.style.display = 'none';
+    }
+    const optsEl = document.getElementById('q-options');
+    optsEl.innerHTML = '';
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn mono';
+      btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+      btn.onclick = () => checkAnswer(idx, btn);
+      optsEl.appendChild(btn);
+    });
+    const fb = document.getElementById('q-feedback');
+    fb.className = 'feedback';
+    fb.textContent = '';
+    document.getElementById('q-hint').style.display = 'none';
+    document.getElementById('q-hint').textContent = '💡 HINT: ' + q.hint;
+    document.getElementById('q-next-btn').style.display = 'none';
+  }
+
+  function toggleHint() {
+    const h = document.getElementById('q-hint');
+    h.style.display = h.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function checkAnswer(idx, btn) {
+    if (qSolved) return;
+    const q = questions[qIndex];
+    const fb = document.getElementById('q-feedback');
+    if (idx === q.ans) {
+      qSolved = true;
+      btn.classList.add('correct');
+      fb.className = 'feedback show ok';
+      fb.textContent = '✅ ' + q.explain;
+      const nextBtn = document.getElementById('q-next-btn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = qIndex < questions.length - 1 ? 'Next Hard Qn →' : 'Unlock Logic Puzzle →';
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show err';
+      fb.textContent = '❌ Galat hai Gendu! Re-check your KVL/C logic and try again.';
+    }
+  }
+
+  function nextQuestion() {
+    qIndex++;
+    if (qIndex < questions.length) {
+      loadQuestion();
+    } else {
+      goStage(3);
+    }
+  }
+
+  // Logic Puzzle
+  const sw = [0, 0, 0, 0];
+  function toggleSwitch(i) {
+    sw[i] = sw[i] ? 0 : 1;
+    const box = document.getElementById('sw-' + i);
+    box.classList.toggle('on', sw[i] === 1);
+    box.querySelector('.switch-val').textContent = sw[i];
+  }
+
+  function checkLogicPuzzle() {
+    const [A, B, C, D] = sw;
+    const cond1 = ((A ^ B) && (C || D)) === 1;
+    const cond2 = (!(B && C)) === false;
+    const cond3 = (A + B + C + D) === 3;
+    const fb = document.getElementById('puzzle-feedback');
+
+    if (cond1 && cond2 && cond3) {
+      fb.className = 'feedback show ok';
+      fb.textContent = '🔓 ACCESS GRANTED! (A=0, B=1, C=1, D=1). Dengu Masa brain verified!';
+      setTimeout(() => goStage(4), 1000);
+    } else {
+      fb.className = 'feedback show err';
+      fb.textContent = '⛔ Gate output = 0! Check B NAND C == 0 first (both B and C must be 1).';
+    }
+  }
+
+  // Stage 4: Hard 3x3 Yellow Matrix Puzzle (all 9 must become 1)
+  // Start from solved state and apply 4 moves so it's guaranteed solvable & tricky
+  let board = Array(9).fill(1);
+  let moves = 0;
+  let matrixInitialized = false;
+
+  function flipAt(idx, arr) {
+    const r = Math.floor(idx / 3);
+    const c = idx % 3;
+    const targets = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+    targets.forEach(([nr, nc]) => {
+      if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+        const i = nr * 3 + nc;
+        arr[i] = arr[i] ? 0 : 1;
+      }
+    });
+  }
+
+  function resetMatrixGame() {
+    board = Array(9).fill(1);
+    [0, 2, 4, 8].forEach(pos => flipAt(pos, board));
+    if (board.every(v => v === 1)) flipAt(1, board);
+    moves = 0;
+    document.getElementById('matrix-feedback').className = 'feedback';
+    document.getElementById('to-cake-btn').style.display = 'none';
+    renderMatrix();
+  }
+
+  function initMatrixIfNeeded() {
+    if (!matrixInitialized) {
+      matrixInitialized = true;
+      resetMatrixGame();
+    }
+  }
+
+  function onCellClick(idx) {
+    if (board.every(v => v === 1)) return;
+    flipAt(idx, board);
+    moves++;
+    renderMatrix();
+
+    if (board.every(v => v === 1)) {
+      const fb = document.getElementById('matrix-feedback');
+      fb.className = 'feedback show ok';
+      fb.textContent = `⚡ YELLOW MATRIX OVERRIDDEN IN ${moves} MOVES! Cake unlocked!`;
+      document.getElementById('to-cake-btn').style.display = 'inline-flex';
+    }
+  }
+
+  function renderMatrix() {
+    const grid = document.getElementById('matrix-grid');
+    grid.innerHTML = '';
+    let lit = 0;
+    board.forEach((val, idx) => {
+      if (val === 1) lit++;
+      const btn = document.createElement('button');
+      btn.className = 'cell-btn' + (val === 1 ? ' lit' : '');
+      btn.textContent = val === 1 ? '⚡' : '0';
+      btn.onclick = () => onCellClick(idx);
+      grid.appendChild(btn);
+    });
+    document.getElementById('moves-count').textContent = moves;
+    document.getElementById('lit-count').textContent = lit;
+  }
+
+  // Cake Interaction
+  function blowCandles() {
+    document.querySelectorAll('.flame').forEach(f => f.classList.add('out'));
+    document.getElementById('cake-status').textContent = '✨ Wish locked in! Now cut the cake!';
+    document.getElementById('blow-btn').style.display = 'none';
+    document.getElementById('cut-btn').style.display = 'inline-flex';
+  }
+
+  function cutCake() {
+    document.getElementById('cake-box').classList.add('cake-cut');
+    document.getElementById('cake-status').textContent = '🍰 Happy Birthday Soham!! Opening final wish...';
+    document.getElementById('cut-btn').style.display = 'none';
+    document.getElementById('letter-btn').style.display = 'inline-flex';
+    launchConfetti();
+  }
+
+  // Confetti
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const pieces = Array.from({ length: 130 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      c: ['#facc15', '#fde047', '#f59e0b', '#10b981', '#ffffff'][Math.floor(Math.random() * 5)],
+      vy: Math.random() * 3 + 2,
+      vx: Math.random() * 2 - 1
+    }));
+
+    let frames = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        p.y += p.vy;
+        p.x += p.vx;
+      });
+      frames++;
+      if (frames < 180) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
